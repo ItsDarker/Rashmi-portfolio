@@ -1,8 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Calendar, MapPin } from 'lucide-react';
-import { eventsContent } from '@data/site-config';
+import { MapPin } from 'lucide-react';
+import { eventsContent, siteConfig } from '@data/site-config';
 import Section from '@layout/section';
 
 const containerVariants = {
@@ -25,66 +25,136 @@ const cardVariants = {
   },
 };
 
+const headerVariants = {
+  hidden: { opacity: 0, y: -20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: 'easeOut' },
+  },
+};
+
+function parseDate(dateStr: string) {
+  const [month, day, year] = dateStr.match(/(\w+)\s+(\d+),\s+(\d+)/)?.slice(1) || ['', '', ''];
+  return { month, day, year };
+}
+
 export default function EventsSection() {
+  const upcomingEvents = eventsContent.events.filter((e) => !e.isPast);
+  const pastEvents = eventsContent.events.filter((e) => e.isPast);
+
   return (
     <Section id="events" background="gradient">
+      {/* Left-Aligned Header */}
       <motion.div
-        className="text-center"
+        className="max-w-xl"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
         variants={containerVariants}
       >
-        <motion.h2 className="text-4xl font-bold md:text-5xl" variants={cardVariants}>
+        <motion.span
+          className="text-primary text-sm font-semibold uppercase tracking-widest"
+          variants={headerVariants}
+        >
+          Events & Workshops
+        </motion.span>
+
+        <motion.h2
+          className="mt-2 text-4xl font-bold md:text-5xl leading-tight"
+          variants={headerVariants}
+        >
           {eventsContent.headline}
         </motion.h2>
 
-        <motion.p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground" variants={cardVariants}>
+        <motion.p
+          className="mt-4 text-lg text-muted-foreground leading-relaxed"
+          variants={headerVariants}
+        >
           {eventsContent.description}
         </motion.p>
       </motion.div>
 
-      <motion.div
-        className="mt-16 space-y-4"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={containerVariants}
-      >
-        {eventsContent.events.map((event, index) => (
-          <motion.div
-            key={index}
-            className="group rounded-lg border border-border/50 bg-card p-6 transition-all hover:border-primary/50 hover:shadow-md"
-            variants={cardVariants}
-          >
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="flex-1">
-                <div className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+      {/* Upcoming Events Grid */}
+      {upcomingEvents.length > 0 && (
+        <motion.div
+          className="mt-16 grid gap-6 md:grid-cols-2"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={containerVariants}
+        >
+          {upcomingEvents.map((event, index) => {
+            const { month, day, year } = parseDate(event.date);
+            return (
+              <motion.div
+                key={index}
+                className="rounded-2xl bg-card border border-border/50 p-6 hover:shadow-lg hover:border-primary/40 transition-all"
+                variants={cardVariants}
+              >
+                {/* Date Block */}
+                <div className="inline-flex flex-col items-center rounded-xl bg-primary/10 px-4 py-2 text-primary">
+                  <span className="text-2xl font-bold leading-none">{day}</span>
+                  <span className="text-xs uppercase tracking-widest mt-1">{month.slice(0, 3)} {year}</span>
+                </div>
+
+                {/* Event Type Badge */}
+                <div className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary ml-3 mb-4">
                   {event.type}
                 </div>
 
-                <h3 className="mt-3 text-xl font-semibold">{event.title}</h3>
+                {/* Title */}
+                <h3 className="mt-4 text-lg font-semibold">{event.title}</h3>
 
-                <div className="mt-3 flex flex-col gap-2 text-sm text-muted-foreground md:flex-row md:items-center">
-                  <div className="flex items-center gap-2">
-                    <Calendar size={16} />
-                    {event.date}
-                  </div>
-                  <div className="hidden md:block text-muted-foreground/40">•</div>
-                  <div className="flex items-center gap-2">
-                    <MapPin size={16} />
-                    {event.location}
-                  </div>
+                {/* Location */}
+                <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin size={16} />
+                  {event.location}
                 </div>
-              </div>
 
-              <button className="mt-4 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95 md:mt-0">
-                Learn More
-              </button>
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
+                {/* Register Button */}
+                <a
+                  href={`mailto:${siteConfig.email}?subject=Interest in ${event.title}`}
+                  className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
+                >
+                  Register Interest
+                </a>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      )}
+
+      {/* Past Events Section */}
+      {pastEvents.length > 0 && (
+        <motion.div
+          className="mt-12"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={containerVariants}
+        >
+          <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-6">
+            Past Highlights
+          </h3>
+
+          <div className="space-y-3">
+            {pastEvents.map((event, index) => (
+              <motion.div
+                key={index}
+                className="flex flex-col md:flex-row md:items-center gap-3 py-3 border-b border-border/40 last:border-0"
+                variants={cardVariants}
+              >
+                <span className="text-sm text-muted-foreground w-full md:w-24 flex-shrink-0">
+                  {event.date}
+                </span>
+                <span className="font-medium flex-1">{event.title}</span>
+                <span className="text-xs text-muted-foreground ml-0 md:ml-auto">{event.location}</span>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      )}
     </Section>
   );
 }

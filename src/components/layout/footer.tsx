@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, Linkedin, Twitter, Instagram } from 'lucide-react';
 import { siteConfig } from '@data/site-config';
@@ -12,8 +13,14 @@ export default function Footer() {
         <div className="grid gap-8 md:grid-cols-4">
           {/* Brand */}
           <div>
-            <h3 className="font-bold text-lg">{siteConfig.name}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{siteConfig.description}</p>
+            <Image
+              src={siteConfig.logo}
+              alt={siteConfig.name}
+              width={160}
+              height={32}
+              className="h-8 w-auto"
+            />
+            <p className="mt-3 text-sm text-muted-foreground">{siteConfig.tagline}</p>
           </div>
 
           {/* Quick Links */}
@@ -21,7 +28,7 @@ export default function Footer() {
             <h4 className="font-semibold">Quick Links</h4>
             <ul className="mt-4 space-y-2">
               {siteConfig.navigation.map((item) => (
-                <li key={item.href}>
+                <li key={item.label}>
                   <Link
                     href={item.href}
                     className="text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -38,28 +45,30 @@ export default function Footer() {
             <h4 className="font-semibold">Resources</h4>
             <ul className="mt-4 space-y-2">
               <li>
-                <Link
-                  href="#"
+                <a
+                  href={siteConfig.social.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  Blog
-                </Link>
+                  LinkedIn
+                </a>
               </li>
               <li>
                 <Link
-                  href="#"
+                  href="/#newsletter"
                   className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  Resources
+                  Newsletter
                 </Link>
               </li>
               <li>
-                <Link
-                  href="#"
+                <a
+                  href={`mailto:${siteConfig.email}`}
                   className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  FAQ
-                </Link>
+                  Book a Session
+                </a>
               </li>
             </ul>
           </div>
@@ -69,7 +78,7 @@ export default function Footer() {
             <h4 className="font-semibold">Connect</h4>
             <div className="mt-4 flex gap-4">
               <a
-                href="mailto:contact@rashmibharathan.com"
+                href={`mailto:${siteConfig.email}`}
                 className="inline-flex items-center justify-center rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 aria-label="Email"
               >

@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { siteConfig } from '@data/site-config';
 import Container from './container';
 
@@ -14,15 +16,22 @@ export default function Navbar() {
       <Container>
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="font-bold text-lg">
-            {siteConfig.name}
+          <Link href="/" className="flex items-center">
+            <Image
+              src={siteConfig.logo}
+              alt={siteConfig.name}
+              width={150}
+              height={30}
+              priority
+              className="h-8 w-auto"
+            />
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden items-center gap-8 md:flex">
             {siteConfig.navigation.map((item) => (
               <Link
-                key={item.href}
+                key={item.label}
                 href={item.href}
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
@@ -30,7 +39,7 @@ export default function Navbar() {
               </Link>
             ))}
             <Link
-              href="#"
+              href="/#contact"
               className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Book a Session
@@ -48,28 +57,37 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="border-t border-border/50 pb-4 pt-4 md:hidden">
-            <div className="flex flex-col gap-3">
-              {siteConfig.navigation.map((item) => (
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden border-t border-border/50 md:hidden"
+            >
+              <div className="flex flex-col gap-3 pb-4 pt-4">
+                {siteConfig.navigation.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  href="/#contact"
+                  className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                   onClick={() => setIsOpen(false)}
                 >
-                  {item.label}
+                  Book a Session
                 </Link>
-              ))}
-              <Link
-                href="#"
-                className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                Book a Session
-              </Link>
-            </div>
-          </div>
-        )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </Container>
     </nav>
   );

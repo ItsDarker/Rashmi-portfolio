@@ -6,6 +6,7 @@ import MentorshipSection from '@sections/mentorship';
 import TestimonialsSection from '@sections/testimonials';
 import EventsSection from '@sections/events';
 import NewsletterSection from '@sections/newsletter';
+import LinkedInSection from '@sections/linkedin';
 import CTASection from '@sections/cta';
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function Home() {
       <TestimonialsSection />
       <EventsSection />
       <NewsletterSection />
+      <LinkedInSection />
       <CTASection />
     </>
   );

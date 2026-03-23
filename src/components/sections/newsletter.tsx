@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Check } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Check } from 'lucide-react';
 import { newsletterContent } from '@data/site-config';
 import Section from '@layout/section';
 
@@ -11,7 +11,7 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
+      staggerChildren: 0.12,
       delayChildren: 0,
     },
   },
@@ -43,60 +43,85 @@ export default function NewsletterSection() {
 
   return (
     <Section id="newsletter" background="muted">
-      <motion.div
-        className="mx-auto max-w-2xl text-center"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={containerVariants}
-      >
-        <motion.h2 className="text-4xl font-bold md:text-5xl" variants={itemVariants}>
-          {newsletterContent.headline}
-        </motion.h2>
+      <div className="grid gap-12 md:grid-cols-2 items-center">
+        {/* Left: Content */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={containerVariants}
+        >
+          <motion.h2
+            className="text-4xl font-bold md:text-5xl leading-tight"
+            variants={itemVariants}
+          >
+            {newsletterContent.headline}
+          </motion.h2>
 
-        <motion.p className="mt-4 text-lg text-muted-foreground" variants={itemVariants}>
-          {newsletterContent.description}
-        </motion.p>
+          <motion.p
+            className="mt-4 text-lg text-muted-foreground leading-relaxed"
+            variants={itemVariants}
+          >
+            {newsletterContent.description}
+          </motion.p>
+        </motion.div>
 
-        <motion.form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-3 sm:flex-row" variants={itemVariants}>
-          <div className="relative flex-1">
-            <Mail className="absolute left-4 top-3.5 text-muted-foreground" size={20} />
+        {/* Right: Form */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={containerVariants}
+        >
+          <motion.form onSubmit={handleSubmit} className="flex flex-col gap-4" variants={itemVariants}>
             <input
               type="email"
-              placeholder="Enter your email"
+              placeholder="your@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full rounded-lg border border-input bg-background py-3 pl-12 pr-4 text-base transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="rounded-lg border border-input bg-background px-4 py-3 text-base transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
-          </div>
 
-          <button
-            type="submit"
-            disabled={isSubmitted}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 font-semibold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50 disabled:hover:bg-primary"
-          >
-            {isSubmitted ? (
-              <>
-                <Check size={20} /> Thanks!
-              </>
-            ) : (
-              newsletterContent.cta
+            <button
+              type="submit"
+              disabled={isSubmitted}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 font-semibold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50 disabled:hover:bg-primary"
+            >
+              {isSubmitted ? (
+                <>
+                  <Check size={20} /> Subscribed!
+                </>
+              ) : (
+                newsletterContent.cta
+              )}
+            </button>
+
+            {/* Privacy Text */}
+            <motion.p
+              className="text-xs text-muted-foreground text-center"
+              variants={itemVariants}
+            >
+              {newsletterContent.privacy}
+            </motion.p>
+          </motion.form>
+
+          {/* Success Message with AnimatePresence */}
+          <AnimatePresence>
+            {isSubmitted && (
+              <motion.p
+                className="mt-4 text-sm text-primary font-medium text-center"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3 }}
+              >
+                Check your email to confirm your subscription.
+              </motion.p>
             )}
-          </button>
-        </motion.form>
-
-        {isSubmitted && (
-          <motion.p
-            className="mt-4 text-sm text-primary font-medium"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-          >
-            Check your email to confirm your subscription.
-          </motion.p>
-        )}
-      </motion.div>
+          </AnimatePresence>
+        </motion.div>
+      </div>
     </Section>
   );
 }

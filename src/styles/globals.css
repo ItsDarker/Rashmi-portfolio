@@ -33,8 +33,10 @@
     --ring: 212 100% 50%;
 
     --radius: 0.5rem;
-    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
+    --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
       'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    --font-display: var(--font-inter);
+    --section-bg-subtle: 0 0% 98%;
   }
 
   body {
